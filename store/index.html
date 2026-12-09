@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RangStore — Har app mein rang</title><meta name="description" content="RangStore – भारत का हिंदी ऐप स्टोर। PlayRang और दूसरे Android ऐप मुफ़्त डाउनलोड करें।">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#0f1226;--card:#191d3a;--line:#2a2f57;--txt:#eef0ff;--mut:#a3a8d6;--acc:#ff7a1a;--acc2:#d63384;--ok:#22c55e;--bad:#ef4444}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;background:var(--bg);color:var(--txt)}
+header{position:sticky;top:0;z-index:5;background:#0f1226ee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px}
+.top{display:flex;align-items:center;gap:10px}.logo{font-weight:800;font-size:20px;background:linear-gradient(90deg,var(--acc),var(--acc2));-webkit-background-clip:text;color:transparent}
+.sp{flex:1}button,.btn{border:0;border-radius:999px;padding:9px 16px;font-weight:700;cursor:pointer;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-size:14px;text-decoration:none;display:inline-block}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:#0c0f22;color:var(--txt);font-size:15px;margin:4px 0 12px}
+label{font-size:13px;color:var(--mut)}
+.search{margin-top:10px}nav{display:flex;gap:8px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+nav button{background:var(--card);border:1px solid var(--line);white-space:nowrap}nav button.on{background:linear-gradient(90deg,var(--acc),var(--acc2))}
+main{max-width:900px;margin:0 auto;padding:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px}.chip{padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;cursor:pointer;white-space:nowrap}.chip.on{background:var(--acc);border-color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.row{display:flex;gap:12px;align-items:center}.icon{width:64px;height:64px;border-radius:16px;object-fit:cover;background:#2a2f57;flex:none;display:grid;place-items:center;font-size:26px;font-weight:800}
+.muted{color:var(--mut);font-size:13px}.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#2a2f57}.pending{background:#a16207}.approved{background:#15803d}.rejected{background:#b91c1c}
+.shots{display:flex;gap:8px;overflow-x:auto;margin:12px 0}.shots img{height:260px;border-radius:12px;border:1px solid var(--line)}
+.hide{display:none}.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#000c;padding:10px 16px;border-radius:12px;z-index:9}
+h2{margin:6px 0 12px}.prog{height:8px;background:#2a2f57;border-radius:9px;overflow:hidden;margin:8px 0}.prog>div{height:100%;width:0;background:var(--ok)}
+.chat{display:flex;flex-direction:column;height:calc(100vh - 230px);min-height:360px}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:4px}
+.m{max-width:85%;padding:10px 13px;border-radius:16px;white-space:pre-wrap;line-height:1.45;font-size:15px}
+.m.u{align-self:flex-end;background:linear-gradient(90deg,var(--acc),var(--acc2))}.m.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line)}
+.ask{display:flex;gap:8px;align-items:flex-end}.ask textarea{margin:0;resize:none}
+.sugg{display:flex;gap:6px;overflow-x:auto;margin:6px 0}
+.rev{margin-top:10px;padding:10px;border-radius:12px;background:#0c0f22;border:1px solid var(--line);font-size:13px}
+.rev ul{margin:4px 0 6px 18px;padding:0}.theek{background:#15803d}.dhyan_dein{background:#a16207}.khatra{background:#b91c1c}
+.m .say{display:inline-block;margin-top:6px;font-size:12px;padding:4px 10px;background:#2a2f57}#aiMic{padding:9px 12px;font-size:18px}
+.aibox{background:#0c0f22;border:1px dashed var(--acc);border-radius:12px;padding:10px;margin-bottom:12px}
+</style>
+<script>
+(function(){var ua=navigator.userAgent||"";var android=/Android/i.test(ua);var inapp=/Instagram|FBAN|FBAV|FB_IAB|Line\/|Snapchat|GSA\/|; wv\)/i.test(ua);
+function toChrome(u){var x=u.replace(/^https?:\/\//,"");return "intent://"+x+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(u)+";end"}
+window.__rsToChrome=toChrome;
+if(!(android&&inapp))return;
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a");if(!a)return;var h=a.href||"";if(/\.apk(\?|$)/i.test(h)){e.preventDefault();location.href=toChrome(h)}},true);
+document.addEventListener("DOMContentLoaded",function(){var b=document.createElement("div");b.style.cssText="position:sticky;top:0;z-index:9999;background:#ff9f43;color:#111;padding:10px 12px;font:15px sans-serif;text-align:center";b.innerHTML='आप Instagram/ऐप के अंदर वाले ब्राउज़र में हैं, यहाँ डाउनलोड रुक सकता है। <a style="color:#111;font-weight:bold;text-decoration:underline" href="'+toChrome(location.href)+'">Chrome में खोलिए</a>';document.body.insertBefore(b,document.body.firstChild)});
+})();
+</script>
+</head>
+<body>
+<header>
+ <div class="top"><div class="logo">RangStore</div><span class="muted">Har app mein rang</span><div class="sp"></div>
+  <button id="authBtn" class="ghost">Login</button></div>
+ <input id="q" class="search" placeholder="🔍 Apps aur games khojein">
+ <nav>
+  <button data-v="store" class="on">🏠 Store</button>
+  <button data-v="ai">🤖 AI Saathi</button>
+  <button data-v="upload">⬆️ App daaliye</button>
+  <button data-v="mine">📦 Mere apps</button>
+  <button data-v="admin" id="adminTab" class="hide">🛡️ Admin</button>
+ </nav>
+</header>
+<main>
+ <section id="v-store">
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="list"></div>
+ </section>
+ <section id="v-detail" class="hide"></section>
+ <section id="v-upload" class="hide">
+  <h2>Apna app RangStore par daaliye</h2>
+  <p class="muted">App daalne ke baad admin jaanch karega. Approve hote hi sabko dikhega.</p>
+  <form id="upForm" class="card">
+   <div class="aibox"><b>✨ AI Saathi se madad</b><div class="muted">App ka naam aur 1-2 line mein batayiye app kya karta hai. AI baaki form bhar dega, phir aap badal sakte hain.</div>
+    <textarea id="idea" rows="2" placeholder="Jaise: bachchon ke liye Hindi kahaniyan sunane wala app"></textarea>
+    <button type="button" class="ghost" id="aiFill">✨ AI se form bharwaiye</button><div id="aiTips" class="muted"></div></div>
+   <label>App ka naam*</label><input name="name" required>
+   <label>Package name* (jaise com.example.app)</label><input name="package_name" required pattern="[a-zA-Z0-9_.]+">
+   <label>Developer ka naam*</label><input name="developer_name" required>
+   <label>Category*</label><select name="category" id="catSel"></select>
+   <label>Version*</label><input name="version" required value="1.0">
+   <label>Ek line mein app</label><input name="short_desc" maxlength="120">
+   <label>Poori jaankari</label><textarea name="description" rows="5"></textarea>
+   <label>App icon (PNG/JPG, 5MB tak)*</label><input type="file" name="icon" accept="image/*" required>
+   <label>Screenshots (2–8)</label><input type="file" name="shots" accept="image/*" multiple>
+   <label>APK file (50MB tak)*</label><input type="file" name="apk" accept=".apk,application/vnd.android.package-archive" required>
+   <div class="prog"><div id="bar"></div></div><div id="upMsg" class="muted"></div>
+   <button type="submit">Jaanch ke liye bhejiye</button>
+  </form>
+ </section>
+ <section id="v-ai" class="hide">
+  <div class="card chat">
+   <div class="muted">🤖 <b>RangStore AI Saathi</b> — app daalne mein madad, app ki jaanch, aur duniya ke kisi bhi sawal ka jawab.</div>
+   <div class="sugg" id="sugg"></div>
+   <div class="msgs" id="msgs"></div>
+   <div class="ask"><button class="ghost" id="aiMic" title="Bolkar poochiye">🎤</button><textarea id="aiQ" rows="2" placeholder="Kuch bhi poochiye… (keyboard ka 🎤 dabakar bhi bol sakte hain)"></textarea><button id="aiSend">Bhejiye</button></div>
+   <div class="muted" style="margin-top:6px"><label style="display:inline-flex;gap:6px;align-items:center"><input type="checkbox" id="aiVoice" checked style="width:auto;margin:0"> 🔊 Jawab bolkar sunaiye</label></div>
+   <input type="file" id="aiAudio" accept="audio/*" capture class="hide">
+  </div>
+ </section>
+ <section id="v-mine" class="hide"><h2>Mere apps</h2><div class="grid" id="mineList"></div></section>
+ <section id="v-admin" class="hide"><h2>Jaanch ke liye apps</h2><div class="grid" id="adminList"></div></section>
+ <section id="v-auth" class="hide">
+  <div class="card" style="max-width:420px;margin:auto">
+   <h2 id="authTitle">Login</h2>
+   <label>Email</label><input id="em" type="email">
+   <label>Password</label><input id="pw" type="password">
+   <button id="doLogin">Login</button> <button id="doSignup" class="ghost">Naya account</button>
+   <p id="authMsg" class="muted"></p>
+  </div>
+ </section>
+</main>
+<div id="toast" class="toast hide"></div>
+<script>
+const SUPABASE_URL="https://vqmcdwttexnzcammzhpe.supabase.co", SUPABASE_KEY="sb_publishable_ny8aafD4oPAvkCJoCFes-g_1uVzBpgW";
+const mem={};const safeStore={getItem:k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]??null}},setItem:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){mem[k]=v}},removeItem:k=>{try{localStorage.removeItem(k)}catch(e){delete mem[k]}}};
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:safeStore,persistSession:true,autoRefreshToken:true}});
+const CATS=["Video & Music","Chat","Games","Tools","Education","Shopping","Health","Other"];
+let user=null,isAdmin=false,cat="Sabhi",apps=[];
+const $=s=>document.querySelector(s), esc=s=>(s??"").toString().replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.remove("hide");setTimeout(()=>t.classList.add("hide"),3000)};
+function show(v){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hide"));$("#v-"+v).classList.remove("hide");
+ document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+ if(v==="mine")loadMine(); if(v==="admin")loadAdmin(); if(v==="store")loadStore();
+ if((v==="upload"||v==="mine")&&!user){show("auth");toast("Pehle login kijiye");}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.v));
+$("#catSel").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+$("#chips").innerHTML=["Sabhi",...CATS].map(c=>`<span class="chip ${c==="Sabhi"?"on":""}" data-c="${c}">${c}</span>`).join("");
+$("#chips").onclick=e=>{if(!e.target.dataset.c)return;cat=e.target.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===e.target));render()};
+$("#q").oninput=()=>{show("store")};
+const iconHTML=a=>a.icon_url?`<img class="icon" src="${esc(a.icon_url)}">`:`<div class="icon">${esc(a.name[0])}</div>`;
+async function loadStore(){const{data,error}=await sb.from("apps").select("*").eq("status","approved").order("created_at",{ascending:false});
+ if(error)return toast(error.message);apps=data;render()}
+function render(){const q=$("#q").value.toLowerCase();
+ const l=apps.filter(a=>(cat==="Sabhi"||a.category===cat)&&(!q||(a.name+a.developer_name+a.short_desc).toLowerCase().includes(q)));
+ $("#list").innerHTML=l.length?l.map(a=>`<div class="card" onclick="detail('${a.id}')" style="cursor:pointer"><div class="row">${iconHTML(a)}<div><b>${esc(a.name)}</b><div class="muted">${esc(a.developer_name)} · ${esc(a.category)}</div><div class="muted">⬇️ ${a.downloads} downloads</div></div></div><p class="muted">${esc(a.short_desc)}</p></div>`).join(""):`<p class="muted">Koi app nahi mila.</p>`}
+function dl(id){try{sb.rpc('count_download',{app:id}).then(()=>{},()=>{})}catch(e){}}
+async function detail(id){const a=apps.find(x=>x.id===id);if(!a)return;show("detail");$("#v-detail").innerHTML=`<button class="ghost" onclick="show('store')">← Wapas</button><div class="card" style="margin-top:10px"><div class="row">${iconHTML(a)}<div><h2 style="margin:0">${esc(a.name)}</h2><div class="muted">${esc(a.developer_name)} · v${esc(a.version)} · ${a.apk_size_mb?a.apk_size_mb+" MB":""}</div><div class="muted">⬇️ ${a.downloads} downloads</div></div></div>
+ <p><a class="btn" href="${esc(a.apk_url)}?download=${encodeURIComponent((a.name||'app').replace(/[^A-Za-z0-9_-]/g,'')+'.apk')}" onclick="dl('${a.id}')">⬇️ Download APK</a></p><p class="muted" style="font-size:13px">डाउनलोड शुरू न हो? <a href="intent://rangstore.pages.dev/store/#Intent;scheme=https;package=com.android.chrome;end" style="color:#ff9f43">Chrome में खोलिए</a> या <a href="${esc(a.apk_url)}?download=app.apk" target="_self" style="color:#ff9f43">सीधा लिंक</a></p>
+ <div class="shots">${a.screenshots.map(s=>`<img src="${esc(s)}">`).join("")}</div><p style="white-space:pre-wrap">${esc(a.description||a.short_desc)}</p>
+ <p class="muted">Install: APK kholiye → "Is source se install karne dein" chalu kijiye → Install.</p></div>`;
+ document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"))}
+async function up(bucket,file){const path=`${user.id}/${Date.now()}-${file.name.replace(/[^\w.\-]/g,"_")}`;
+ const{error}=await sb.storage.from(bucket).upload(path,file,{contentType:file.type||(bucket==="apks"?"application/vnd.android.package-archive":undefined)});
+ if(error)throw error;return sb.storage.from(bucket).getPublicUrl(path).data.publicUrl}
+$("#upForm").onsubmit=async e=>{e.preventDefault();if(!user)return show("auth");const f=e.target,fd=new FormData(f);
+ const apk=fd.get("apk"),icon=fd.get("icon"),shots=f.shots.files;
+ if(apk.size>50*1024*1024)return toast("APK 50MB se chhota hona chahiye");if(shots.length>8)return toast("8 se zyada screenshots nahi");
+ const msg=$("#upMsg"),bar=$("#bar");const steps=2+shots.length;let n=0;const tick=t=>{n++;bar.style.width=(n/steps*100)+"%";msg.textContent=t};
+ try{f.querySelector("button").disabled=true;msg.textContent="Icon upload ho raha hai…";
+  const icon_url=await up("images",icon);tick("APK upload ho raha hai… (thoda samay lag sakta hai)");
+  const apk_url=await up("apks",apk);tick("Screenshots…");const ss=[];for(const s of shots){ss.push(await up("images",s));tick("Screenshots…")}
+  const row={name:fd.get("name"),package_name:fd.get("package_name"),developer_name:fd.get("developer_name"),category:fd.get("category"),version:fd.get("version"),
+   short_desc:fd.get("short_desc"),description:fd.get("description"),icon_url,apk_url,apk_size_mb:+(apk.size/1048576).toFixed(1),screenshots:ss};
+  const{data:ins,error}=await sb.from("apps").insert(row).select().single();if(error)throw error;
+  f.reset();$("#aiTips").textContent="";msg.textContent="✅ App bhej diya! 🤖 AI Saathi ab aapke app aur APK ki jaanch kar raha hai…";
+  const r=await ai({mode:"review",app_id:ins.id});
+  msg.innerHTML=r.error?"✅ App bhej diya. AI jaanch abhi nahi ho payi, admin dekhega.":"✅ App bhej diya! Admin approve karega."+revHTML(r);
+  toast("Bhej diya! Approval ke baad dikhega.");
+ }catch(err){msg.textContent="❌ "+err.message}finally{f.querySelector("button").disabled=false}};
+async function reviews(ids){if(!ids.length)return{};const{data}=await sb.from("app_reviews").select("*").in("app_id",ids);const o={};(data||[]).forEach(r=>o[r.app_id]=r);return o}
+async function loadMine(){if(!user)return;const{data}=await sb.from("apps").select("*").eq("owner",user.id).order("created_at",{ascending:false});const R=await reviews((data||[]).map(a=>a.id));
+ $("#mineList").innerHTML=(data||[]).map(a=>`<div class="card"><div class="row">${iconHTML(a)}<div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${a.status}</span><div class="muted">v${esc(a.version)} · ⬇️ ${a.downloads}</div>${a.reject_reason?`<div class="muted">Kaaran: ${esc(a.reject_reason)}</div>`:""}</div></div>${revHTML(R[a.id])}<button class="ghost" style="margin-top:8px" onclick="recheck('${a.id}',this)">🤖 Dobara jaanch</button></div>`).join("")||`<p class="muted">Abhi koi app nahi.</p>`}
+async function loadAdmin(){const{data}=await sb.from("apps").select("*").order("status").order("created_at",{ascending:false});const R=await reviews((data||[]).map(a=>a.id));
+ $("#adminList").innerHTML=(data||[]).map(a=>`<div class="card"><div class="row">${iconHTML(a)}<div><b>${esc(a.name)}</b> <span class="badge ${a.status}">${a.status}</span><div class="muted">${esc(a.package_name)} · ${esc(a.developer_name)}</div></div></div>
+ <p class="muted">${esc(a.short_desc)}</p>${revHTML(R[a.id])}<a href="${esc(a.apk_url)}" class="muted">APK dekhiye</a><p>
+ <button class="ghost" onclick="recheck('${a.id}',this)">🤖 AI jaanch</button> 
+ <button onclick="setStatus('${a.id}','approved')">✅ Approve</button> <button class="ghost" onclick="rej('${a.id}')">❌ Reject</button> <button class="ghost" onclick="del('${a.id}')">🗑️</button></p></div>`).join("")||`<p class="muted">Kuch nahi.</p>`}
+async function setStatus(id,status,reject_reason=null){const{error}=await sb.from("apps").update({status,reject_reason,updated_at:new Date().toISOString()}).eq("id",id);toast(error?error.message:"Ho gaya");loadAdmin()}
+function rej(id){const r=prompt("Reject karne ka kaaran?");if(r!==null)setStatus(id,"rejected",r)}
+async function del(id){if(confirm("Delete karein?")){await sb.from("apps").delete().eq("id",id);loadAdmin()}}
+$("#authBtn").onclick=async()=>{if(user){await sb.auth.signOut();}else show("auth")};
+$("#doLogin").onclick=async()=>{const{error}=await sb.auth.signInWithPassword({email:$("#em").value,password:$("#pw").value});$("#authMsg").textContent=error?error.message:"";if(!error)show("store")};
+$("#doSignup").onclick=async()=>{const{error}=await sb.auth.signUp({email:$("#em").value,password:$("#pw").value});$("#authMsg").textContent=error?error.message:"Account ban gaya! Email check karke confirm kijiye, phir login kijiye."};
+sb.auth.onAuthStateChange(async(_e,s)=>{user=s?.user||null;$("#authBtn").textContent=user?"Logout":"Login";
+ isAdmin=false;if(user){const{data}=await sb.from("admins").select("user_id").eq("user_id",user.id);isAdmin=!!(data&&data.length)}
+ $("#adminTab").classList.toggle("hide",!isAdmin)});
+// ---------- AI Saathi ----------
+async function ai(payload){try{const{data,error}=await sb.functions.invoke("ai-saathi",{body:payload});
+ if(error){let m=error.message;try{m=(await error.context.json()).error||m}catch(e){}return{error:m}}return data}catch(e){return{error:e.message}}}
+function revHTML(r){if(!r||r.error)return"";const li=x=>(x||[]).map(i=>`<li>${esc(i)}</li>`).join("");
+ const lbl={theek:"✅ Theek",dhyan_dein:"⚠️ Dhyan dein",khatra:"⛔ Khatra"}[r.verdict]||r.verdict;
+ const ap=r.apk_info||{};return `<div class="rev"><b>🤖 AI jaanch:</b> <span class="badge ${esc(r.verdict)}">${lbl}</span> <b>${r.score}/100</b>
+ <div>${esc(r.summary)}</div>${r.problems?.length?`<div><b>Dikkatein</b><ul>${li(r.problems)}</ul></div>`:""}${r.fixes?.length?`<div><b>Kya sudhaarein</b><ul>${li(r.fixes)}</ul></div>`:""}
+ ${ap.permissions?`<div class="muted">Permissions: ${esc(ap.permissions.map(p=>p.split(".").pop()).join(", "))||"koi nahi"}</div>`:""}
+ ${ap.virustotal?`<div class="muted">VirusTotal: ${esc(typeof ap.virustotal==="string"?ap.virustotal:`${ap.virustotal.malicious} malicious, ${ap.virustotal.suspicious} suspicious`)}</div>`:""}</div>`}
+async function recheck(id,b){b.disabled=true;b.textContent="🤖 Jaanch ho rahi hai…";const r=await ai({mode:"review",app_id:id});
+ if(r.error){toast(r.error);b.disabled=false;b.textContent="🤖 Dobara jaanch";return}toast("Jaanch poori");isAdmin&&!$("#v-admin").classList.contains("hide")?loadAdmin():loadMine()}
+$("#aiFill").onclick=async()=>{if(!user)return show("auth");const f=$("#upForm"),b=$("#aiFill"),E=k=>f.elements.namedItem(k);
+ const form={idea:$("#idea").value,name:E("name").value,package_name:E("package_name").value,developer_name:E("developer_name").value,category:E("category").value,short_desc:E("short_desc").value,description:E("description").value};
+ if(!form.idea&&!form.name)return toast("Pehle app ka naam ya idea likhiye");b.disabled=true;b.textContent="✨ Soch raha hoon…";
+ const r=await ai({mode:"form_help",form});b.disabled=false;b.textContent="✨ AI se form bharwaiye";if(r.error)return toast(r.error);
+ if(r.name&&!E("name").value)E("name").value=r.name;if(r.package_name&&!E("package_name").value)E("package_name").value=r.package_name.replace(/[^a-zA-Z0-9_.]/g,"");
+ if(r.category)E("category").value=r.category;if(r.short_desc)E("short_desc").value=r.short_desc.slice(0,120);if(r.description)E("description").value=r.description;
+ $("#aiTips").innerHTML=(r.tips||[]).map(t=>"💡 "+esc(t)).join("<br>");toast("Form bhar diya, ek baar dekh lijiye")};
+const chat=[];const SUGG=["Aap kya-kya kar sakte ho?","App par kaise daalun?","APK kaise banaun?","Aaj ki badi khabar?"];
+$("#sugg").innerHTML=SUGG.map(x=>`<span class="chip">${x}</span>`).join("");
+$("#sugg").onclick=e=>{if(e.target.classList.contains("chip")){$("#aiQ").value=e.target.textContent;sendAI()}};
+const md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>").replace(/^\s*[\*\-]\s+/gm,"• ").replace(/\*/g,"");
+function drawChat(){const list=chat.length?chat:[{role:"ai",text:"नमस्ते! 🙏 मैं RangStore AI साथी हूँ। लिखकर या 🎤 से बोलकर कुछ भी पूछिए — ऐप डालना, ऐप बनाना, या दुनिया का कोई भी सवाल।"}];
+ $("#msgs").innerHTML=list.map((m,i)=>`<div class="m ${m.role==="ai"?"ai":"u"}">${md(m.text)}${m.role==="ai"&&m.text!=="…"&&!m.err?`<br><button class="say" onclick="sayIdx(${i})">🔊 Suniye</button>`:""}</div>`).join("");$("#msgs").scrollTop=1e9}
+// ---- awaaz (bolkar sunana) ----
+const player=new Audio();let ttsCache={};
+const SILENT="data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+function unlockAudio(){try{player.src=SILENT;player.play().catch(()=>{})}catch(e){}}
+function browserSpeak(t){try{const u=new SpeechSynthesisUtterance(t.replace(/[*#]/g,""));u.lang="hi-IN";speechSynthesis.cancel();speechSynthesis.speak(u);return true}catch(e){return false}}
+async function speak(t){if(!t)return;try{player.pause()}catch(e){}
+ let a=ttsCache[t];if(!a){const r=await ai({mode:"tts",text:t});if(r.error||!r.audio){if(!browserSpeak(t))toast("Awaaz abhi nahi chal payi");return}a=ttsCache[t]="data:audio/wav;base64,"+r.audio}
+ player.src=a;player.play().catch(()=>{if(!browserSpeak(t))toast("🔊 Suniye dabaiye")})}
+function sayIdx(i){unlockAudio();speak(chat[i]?.text)}
+function friendly(e){return /Failed to send|fetch|network/i.test(e)?"AI Saathi se jud nahi pa raha. Internet check karke dobara bhejiye.":/GEMINI_API_KEY/.test(e)?"AI Saathi abhi set ho raha hai, thodi der mein dobara try kijiye.":e}
+async function ask(extra){$("#aiSend").disabled=true;$("#aiMic").disabled=true;chat.push({role:"ai",text:"…"});drawChat();
+ const r=await ai({mode:"chat",messages:chat.slice(0,-1).filter(m=>!m.err),...extra});const last=chat[chat.length-1];
+ if(r.error){last.text="❌ "+friendly(r.error);last.err=true}else last.text=r.reply;
+ $("#aiSend").disabled=false;$("#aiMic").disabled=false;drawChat();if(!r.error&&$("#aiVoice").checked)speak(r.reply)}
+function sendAI(){const q=$("#aiQ").value.trim();if(!q)return;unlockAudio();$("#aiQ").value="";chat.push({role:"u",text:q});ask({})}
+$("#aiSend").onclick=sendAI;$("#aiQ").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendAI()}};
+$("#aiMic").onclick=()=>{unlockAudio();$("#aiAudio").click()};
+$("#aiAudio").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;if(f.size>10*1024*1024)return toast("Awaaz 10MB se chhoti rakhiye");
+ const rd=new FileReader();rd.onload=()=>{const data=String(rd.result).split(",")[1];chat.push({role:"u",text:"🎤 Awaaz sandesh"});ask({audio:{mime:f.type||"audio/mp4",data}})};rd.readAsDataURL(f)};
+drawChat();
+loadStore();
+</script>
+</body>
+</html>

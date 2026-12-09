@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://rangstore.pages.dev/sitemap.xml
